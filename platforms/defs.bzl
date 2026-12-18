@@ -43,10 +43,18 @@ VERIFY against the cluster (this is the source of truth, not this file):
 # being survivable the moment a toolchain comes from the image instead, because then
 # the compiler's identity lives only in this string. So this constant is the thing
 # that has to become a digest BEFORE host toolchains are safe.
-FASTVERK_RBE_CONTAINER_IMAGE = "docker://042825952740.dkr.ecr.us-east-1.amazonaws.com/tbzl-rbe-worker:act-22.04-libtinfo5-py3"
+#
+# The image lives in an account-specific ECR registry, so the registry is not
+# recorded here: callers pass it (`<AWS_ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com`).
+FASTVERK_RBE_IMAGE = "tbzl-rbe-worker:act-22.04-libtinfo5-py3"
 
-# The exec_properties the buildbarn scheduler routes on.
-FASTVERK_RBE_EXEC_PROPERTIES = {
-    "OSFamily": "linux",
-    "container-image": FASTVERK_RBE_CONTAINER_IMAGE,
-}
+def fastverk_rbe_container_image(registry):
+    """The worker pool's advertised `container-image`, for the given registry host."""
+    return "docker://%s/%s" % (registry, FASTVERK_RBE_IMAGE)
+
+def fastverk_rbe_exec_properties(registry):
+    """The exec_properties the buildbarn scheduler routes on, for the given registry host."""
+    return {
+        "OSFamily": "linux",
+        "container-image": fastverk_rbe_container_image(registry),
+    }

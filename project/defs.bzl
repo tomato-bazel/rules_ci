@@ -79,7 +79,7 @@ def fastverk_project(
         hooks = False,
         hooks_dir = ".githooks",
         badges = False,
-        host = "gitlab.savvifi.com",
+        host = "gitlab.com",
         badge_branch = "main",
         write_to = ".gitlab-ci.yml",
         validate = True,
@@ -167,7 +167,7 @@ def fastverk_project(
         the GitLab-native pipeline + coverage badges for `repo`. The repo's README template
         composes it: `<!-- FRAGMENTS:badges -->` + `readme(fragments=[":<name>.badges"])`.
         Requires `repo`. Default off (opt-in until a repo wires the slot).
-      host: the git host for the badge URLs (default "gitlab.savvifi.com").
+      host: the git host for the badge URLs (default "gitlab.com").
       badge_branch: the branch the badges reflect (default "main").
       write_to: source-relative output path (default `.gitlab-ci.yml`).
       validate: schema-validate the generated file (default True).

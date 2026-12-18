@@ -130,7 +130,7 @@ Plus the unified gate suite (and, with `hooks = True`, the installer):
 | <a id="fastverk_project-hooks"></a>hooks |  also generate `<name>.hooks_install` — `bazel run` it to install a pre-commit hook that runs `<name>.ci_gates` (hard block, no auto-fix) + sets `core.hooksPath`. Local/CI parity: the hook runs the SAME suite as CI. Default off.   |  `False` |
 | <a id="fastverk_project-hooks_dir"></a>hooks_dir |  working-tree dir the pre-commit hook is installed into (default ".githooks").   |  `".githooks"` |
 | <a id="fastverk_project-badges"></a>badges |  emit a `<name>.badges` rules_readme `markdown_fragment` (slot "badges") with the GitLab-native pipeline + coverage badges for `repo`. The repo's README template composes it: `<!-- FRAGMENTS:badges -->` + `readme(fragments=[":<name>.badges"])`. Requires `repo`. Default off (opt-in until a repo wires the slot).   |  `False` |
-| <a id="fastverk_project-host"></a>host |  the git host for the badge URLs (default "gitlab.savvifi.com").   |  `"gitlab.savvifi.com"` |
+| <a id="fastverk_project-host"></a>host |  the git host for the badge URLs (default "gitlab.com").   |  `"gitlab.com"` |
 | <a id="fastverk_project-badge_branch"></a>badge_branch |  the branch the badges reflect (default "main").   |  `"main"` |
 | <a id="fastverk_project-write_to"></a>write_to |  source-relative output path (default `.gitlab-ci.yml`).   |  `".gitlab-ci.yml"` |
 | <a id="fastverk_project-validate"></a>validate |  schema-validate the generated file (default True).   |  `True` |

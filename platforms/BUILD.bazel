@@ -1,6 +1,4 @@
 load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
-load(":defs.bzl", "FASTVERK_RBE_EXEC_PROPERTIES")
-
 package(default_visibility = ["//visibility:public"])
 
 # The fastverk RBE execution platform.
@@ -9,10 +7,15 @@ package(default_visibility = ["//visibility:public"])
 #               --extra_execution_platforms=@rules_ci//platforms:rbe //...
 #
 # `constraint_values` drive Bazel's toolchain resolution (pick the linux/x86_64
-# toolchains for actions that run here). `exec_properties` are sent to the buildbarn
-# scheduler, which routes each action to a worker whose advertised platform matches
-# EXACTLY — so `container-image` is both the routing label and part of the RBE
-# action-cache key. See defs.bzl for why it lives in one place.
+# toolchains for actions that run here). The platform sets no `exec_properties`, so
+# the consumer's `--remote_default_exec_properties` apply: the buildbarn scheduler
+# routes each action to a worker whose advertised platform matches EXACTLY — so
+# `container-image` is both the routing label and part of the RBE action-cache key.
+# The image sits in an account-specific registry; build the value with
+# `fastverk_rbe_container_image(registry)` from defs.bzl, e.g. in user.bazelrc:
+#
+#   build --remote_default_exec_properties=OSFamily=linux
+#   build --remote_default_exec_properties=container-image=docker://<AWS_ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/tbzl-rbe-worker:act-22.04-libtinfo5-py3
 #
 # THIS IS ALSO THE SEAM FOR TWO PENDING DECISIONS, which is most of why it is worth
 # centralizing now rather than after either is made:
@@ -29,7 +32,6 @@ platform(
         "@platforms//os:linux",
         "@platforms//cpu:x86_64",
     ],
-    exec_properties = FASTVERK_RBE_EXEC_PROPERTIES,
 )
 
 bzl_library(

@@ -4,6 +4,16 @@ All notable changes to rules_ci. The format is loosely
 [Keep a Changelog](https://keepachangelog.com/) — version headers
 mirror the published bazel-registry entries.
 
+## Unreleased
+
+- **Breaking:** `FASTVERK_RBE_CONTAINER_IMAGE` / `FASTVERK_RBE_EXEC_PROPERTIES` are
+  replaced by `fastverk_rbe_container_image(registry)` /
+  `fastverk_rbe_exec_properties(registry)`: the worker image sits in an
+  account-specific registry that is no longer committed here. `@rules_ci//platforms:rbe`
+  no longer sets `exec_properties`; consumers supply the routing properties with
+  `--remote_default_exec_properties` (see `platforms/BUILD.bazel`).
+- `fastverk_project`'s `host` now defaults to `gitlab.com`.
+
 ## 0.3.0 — `@rules_ci//platforms:rbe`
 
 The fastverk RBE execution platform, defined once instead of copied per repo.
