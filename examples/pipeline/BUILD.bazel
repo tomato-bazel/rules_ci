@@ -8,7 +8,7 @@ load("@rules_shell//shell:sh_test.bzl", "sh_test")
 package(default_visibility = ["//visibility:public"])
 
 # A test carrying its OWN tags — the shape that exposed the vacuous-suite bug.
-# Every real test has tags (`savvi_ts_package` stamps `unit`, sizes imply others),
+# Every real test has tags (`app_ts_package` stamps `unit`, sizes imply others),
 # and none of them carry `ci-job` / `ci-stage=…`, so a tagged job suite filtered
 # them all out. Kept deliberately tagged: an untagged test would not reproduce it.
 sh_test(

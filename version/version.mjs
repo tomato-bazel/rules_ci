@@ -10,7 +10,7 @@
 // supplies `--previous` (the surface at the last tag — fetched by npm-pack'ing the last
 // published version, or read from a stored release-surface artifact) and `--from`.
 //
-// 0.x SEMVER (every @aion/* package is 0.x today): the whole API is "unstable", so a breaking
+// 0.x SEMVER (every @gnomon/* package is 0.x today): the whole API is "unstable", so a breaking
 // change DEGRADES to a minor bump and an additive one to a patch — the standard 0.x contract.
 // Once a package hits 1.0.0 the normal mapping applies.
 import { readFileSync } from "node:fs";

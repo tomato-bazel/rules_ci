@@ -3,8 +3,8 @@
 Composes the project-level wiring a repo needs — CI, README/badges, git hooks,
 versioning — from the underlying rulesets (rules_gitlab, rules_readme), driven by the
 products the `//release:release_artifacts` aspect discovers in the build graph. The upper
-layers wrap this: aion/rules' `aion_framework_library` / `aion_framework_project`, and
-studio's `aion_app(features = [...])`.
+layers wrap this: gnomon/rules' `gnomon_framework_library` / `gnomon_framework_project`, and
+studio's `gnomon_app(features = [...])`.
 
 Milestone 1: the `.gitlab-ci.yml` generator — emit + schema-validate + drift-gate a thin
 pipeline from a caller-supplied `include:` + CI variables.
@@ -18,7 +18,7 @@ file; `ci = "none"` wires no CI at all.
 
 Milestone 3 (this revision): `features` + the release-products gate. A *feature* is a
 named bundle of (CI lane include(s), CI variables, expected shippable products). The
-upper layers own the feature CATALOG — studio's `aion_app(features = ["web", "tui"])`
+upper layers own the feature CATALOG — studio's `gnomon_app(features = ["web", "tui"])`
 resolves names → the resolved `features` dict this macro consumes — so the generic layer
 stays catalog-agnostic. When the repo points `products` at its top-level product targets,
 the macro materializes the discovered-products manifest and, against the declared set, a
@@ -112,7 +112,7 @@ def fastverk_project(
     Args:
       name: base name; generates `<name>.ci`, `<name>.ci.update`, `<name>.ci_validate`,
         and (when `products` is set) `<name>.products` + `<name>.products_drift_test`.
-      repo: OWNER/REPO on the git host (e.g. "aion/db"). Used for the README badges.
+      repo: OWNER/REPO on the git host (e.g. "gnomon/db"). Used for the README badges.
       ci: which CI backend to generate — one of `CI_BACKENDS`:
 
         * `"gitlab"` (default) — a generated `.gitlab-ci.yml`. Unchanged behavior.
@@ -149,7 +149,7 @@ def fastverk_project(
         WITHOUT a hard dep on that ruleset. Example:
 
             load("@rules_tap//ci:defs.bzl", "tap_ci_feature")
-            fastverk_project(name = "project", repo = "aion/db",
+            fastverk_project(name = "project", repo = "gnomon/db",
                              features = {"tap": tap_ci_feature()})  # adds the affected-test lane
       products: top-level product targets (labels) to run the `release_artifacts` aspect
         over — the inputs to the manifest + drift gate. Empty ⇒ no release-products targets.

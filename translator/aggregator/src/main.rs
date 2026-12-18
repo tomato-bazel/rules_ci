@@ -4,7 +4,7 @@
 //! projection and a Markdown similarity report.
 //!
 //! Drop-in Rust replacement for the Python aggregator that lived
-//! in savvi's `ci_analysis/private/aggregate.py`. Same CLI
+//! in a downstream workspace's `ci_analysis/private/aggregate.py`. Same CLI
 //! surface (`--member NAME=PATH --json-out PATH --report-out PATH`),
 //! same output shape — but built on the IR so the same parser
 //! that powers the future translators powers the report.

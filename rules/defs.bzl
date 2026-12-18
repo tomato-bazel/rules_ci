@@ -43,7 +43,7 @@ def _ci_yaml_aggregate_impl(ctx):
 ci_yaml_aggregate = rule(
     implementation = _ci_yaml_aggregate_impl,
     doc = "Aggregate N members' CI YAML into a normalized IR + Markdown similarity report. " +
-          "Drop-in Rust replacement for savvi's Python ci_analysis aggregator.",
+          "Drop-in Rust replacement for a downstream workspace's Python ci_analysis aggregator.",
     attrs = {
         "members": attr.string_keyed_label_dict(
             mandatory = True,

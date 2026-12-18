@@ -28,11 +28,11 @@ bazel_dep(name = "rules_shell", version = "0.6.1")
 # `.gitlab-ci.yml`; rules_readme composes the README + badges. 0.3.2 ships the
 # `gitlab_ci` generator. rules_gitlab bundles its own check-jsonschema but its
 # python toolchain is dev-only, so this ruleset (the fastverk layer) registers
-# one for the emit/validate py_binaries — and aion/rules et al. inherit it
-# transitively (this is the right home for the CI-gen python dep, not aion/rules).
+# one for the emit/validate py_binaries — and gnomon/rules et al. inherit it
+# transitively (this is the right home for the CI-gen python dep, not gnomon/rules).
 # 0.3.2 today; BUMP to 0.3.3 (the validate 3.12-pin / rpds fix) when rules_gitlab 0.3.3 is
 # published. rules_ci-as-root doesn't need the fix (its own python default is 3.12); consumers
-# get it once this bump + the 0.3.3 publish land. (aion-rules tests it now via a local override.)
+# get it once this bump + the 0.3.3 publish land. (gnomon-rules tests it now via a local override.)
 bazel_dep(name = "rules_gitlab", version = "0.3.2")
 bazel_dep(name = "rules_readme", version = "0.0.4")
 bazel_dep(name = "rules_python", version = "1.7.0")

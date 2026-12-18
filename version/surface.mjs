@@ -4,13 +4,13 @@
 // of exported declarations (name + kind + signature) plus a stable hash. Two surfaces are
 // diffed (see diff.mjs) to decide the required SemVer bump.
 //
-// Standalone Node ESM (no bazel, no extra deps beyond `typescript`, which every aion/* repo
+// Standalone Node ESM (no bazel, no extra deps beyond `typescript`, which every gnomon/* repo
 // already has) — mirrors how tools/publish/publish.mjs runs in the CI lane. The .d.ts inputs
 // come from the build graph: ReleaseArtifactInfo.surface (the rules_ci release_artifacts
 // aspect captures the .d.ts* closure per npm product).
 //
 // SCHEMA NOTE (global "DTOs are protos" rule, exception (a)): the surface/diff DTOs stay plain
-// JSON shaped to match the aion ecosystem's TS-first tooling, NOT a .proto — adding a proto
+// JSON shaped to match the gnomon ecosystem's TS-first tooling, NOT a .proto — adding a proto
 // toolchain to the fastverk `rules_ci` module for two TS-only tools isn't worth it. If a
 // cross-language extractor (e.g. a Lean emit-boundary surface) later needs the same wire type,
 // promote these shapes to `fastverk/release/v1/*.proto` then (the field names already line up).

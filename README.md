@@ -14,7 +14,7 @@ translator** (GitLab ↔ GitHub ↔ Bazel, mediated by a neutral IR).
 
 ## The three-layer spine
 
-`fastverk_project` (this module) ← `aion_framework_library` (aion/rules) ← `aion_app` (studio).
+`fastverk_project` (this module) ← `gnomon_framework_library` (gnomon/rules) ← `gnomon_app` (studio).
 A repo calls the one macro for its layer; it composes the CI pipeline (rules_gitlab `gitlab_ci`),
 the README badges (rules_readme), the `release_artifacts` products aspect, the `git_hooks`
 pre-commit installer, and the `version/` tooling — all from convention.
@@ -47,8 +47,8 @@ fastverk_project — the generic per-repo convention macro (the fastverk layer).
 Composes the project-level wiring a repo needs — CI, README/badges, git hooks,
 versioning — from the underlying rulesets (rules_gitlab, rules_readme), driven by the
 products the `//release:release_artifacts` aspect discovers in the build graph. The upper
-layers wrap this: aion/rules' `aion_framework_library` / `aion_framework_project`, and
-studio's `aion_app(features = [...])`.
+layers wrap this: gnomon/rules' `gnomon_framework_library` / `gnomon_framework_project`, and
+studio's `gnomon_app(features = [...])`.
 
 Milestone 1: the `.gitlab-ci.yml` generator — emit + schema-validate + drift-gate a thin
 pipeline from a caller-supplied `include:` + CI variables.
@@ -62,7 +62,7 @@ file; `ci = "none"` wires no CI at all.
 
 Milestone 3 (this revision): `features` + the release-products gate. A *feature* is a
 named bundle of (CI lane include(s), CI variables, expected shippable products). The
-upper layers own the feature CATALOG — studio's `aion_app(features = ["web", "tui"])`
+upper layers own the feature CATALOG — studio's `gnomon_app(features = ["web", "tui"])`
 resolves names → the resolved `features` dict this macro consumes — so the generic layer
 stays catalog-agnostic. When the repo points `products` at its top-level product targets,
 the macro materializes the discovered-products manifest and, against the declared set, a
@@ -115,7 +115,7 @@ Plus the unified gate suite (and, with `hooks = True`, the installer):
 | Name  | Description | Default Value |
 | :------------- | :------------- | :------------- |
 | <a id="fastverk_project-name"></a>name |  base name; generates `<name>.ci`, `<name>.ci.update`, `<name>.ci_validate`, and (when `products` is set) `<name>.products` + `<name>.products_drift_test`.   |  `"project"` |
-| <a id="fastverk_project-repo"></a>repo |  OWNER/REPO on the git host (e.g. "aion/db"). Used for the README badges.   |  `None` |
+| <a id="fastverk_project-repo"></a>repo |  OWNER/REPO on the git host (e.g. "gnomon/db"). Used for the README badges.   |  `None` |
 | <a id="fastverk_project-ci_include"></a>ci_include |  base GitLab `include:` entries (list of dicts) — shared lane(s) to pull in. `ci = "gitlab"` only.   |  `[]` |
 | <a id="fastverk_project-ci_variables"></a>ci_variables |  base global CI/CD variables (dict). `ci = "gitlab"` only.   |  `{}` |
 | <a id="fastverk_project-ci_stages"></a>ci_stages |  explicit pipeline stages (usually empty — the included lane owns them). `ci = "gitlab"` only.   |  `[]` |
@@ -123,7 +123,7 @@ Plus the unified gate suite (and, with `hooks = True`, the installer):
 | <a id="fastverk_project-ci_extra"></a>ci_extra |  escape-hatch raw top-level keys merged into the generated pipeline. `ci = "gitlab"` only.   |  `{}` |
 | <a id="fastverk_project-ci"></a>ci |  which CI backend to generate — one of `CI_BACKENDS`:<br><br>* `"gitlab"` (default) — a generated `.gitlab-ci.yml`. Unchanged behavior. * `"native"` — CI as `ci_job`/`ci_publish` Bazel targets, NO forge-native   file. This is what makes readiness criterion C2 (`ci-as-rules`, which   requires `.gitlab-ci.yml` to be absent) satisfiable — it was previously   unreachable for any repo using this macro, because the macro always   emitted the very file C2 forbids. `bazel test //:<name>.ci` is the gate. * `"none"` — no CI wiring, for a repo built entirely off the BuildRun rail.<br><br>The GitLab-shaped args (`ci_include`, `ci_variables`, `ci_stages`, `ci_jobs`, `ci_extra`) configure a generated pipeline FILE; passing them with a non-gitlab backend is an error rather than a silent no-op, so a repo flipping to `"native"` cannot quietly drop its lanes.   |  `"gitlab"` |
 | <a id="fastverk_project-ci_jobs_native"></a>ci_jobs_native |  `ci_job()` / `ci_publish()` results composed into the pipeline when `ci = "native"`. Test jobs become the `<name>.ci` test_suite; publish jobs land in `<name>.ci.pipeline.json` for the build-runner.   |  `[]` |
-| <a id="fastverk_project-features"></a>features |  resolved feature bundles, `{name: {"include": [...], "variables": {...}, "jobs": {...}, "expects": [{"kind","name"}, ...]}}`. Enabling a feature = its presence here; its `include`/`variables`/`jobs` union onto the base CI, and its `expects` join the declared product set for the drift gate. The upper layers turn `["web", "tui"]` into this dict; the generic layer never hardcodes which features exist. A sibling product ruleset can EXPORT a helper returning such a bundle (e.g. rules_tap's affected-test lane as inline `jobs`) — so fastverk_project composes it WITHOUT a hard dep on that ruleset. Example:<br><br>    load("@rules_tap//ci:defs.bzl", "tap_ci_feature")     fastverk_project(name = "project", repo = "aion/db",                      features = {"tap": tap_ci_feature()})  # adds the affected-test lane   |  `{}` |
+| <a id="fastverk_project-features"></a>features |  resolved feature bundles, `{name: {"include": [...], "variables": {...}, "jobs": {...}, "expects": [{"kind","name"}, ...]}}`. Enabling a feature = its presence here; its `include`/`variables`/`jobs` union onto the base CI, and its `expects` join the declared product set for the drift gate. The upper layers turn `["web", "tui"]` into this dict; the generic layer never hardcodes which features exist. A sibling product ruleset can EXPORT a helper returning such a bundle (e.g. rules_tap's affected-test lane as inline `jobs`) — so fastverk_project composes it WITHOUT a hard dep on that ruleset. Example:<br><br>    load("@rules_tap//ci:defs.bzl", "tap_ci_feature")     fastverk_project(name = "project", repo = "gnomon/db",                      features = {"tap": tap_ci_feature()})  # adds the affected-test lane   |  `{}` |
 | <a id="fastverk_project-products"></a>products |  top-level product targets (labels) to run the `release_artifacts` aspect over — the inputs to the manifest + drift gate. Empty ⇒ no release-products targets.   |  `[]` |
 | <a id="fastverk_project-expected_products"></a>expected_products |  products the repo declares it ships, as `[{"kind","name"}, ...]` (merged with every enabled feature's `expects`). Drives the drift gate; empty (and no feature expects) ⇒ the manifest is still emitted but no gate is generated.   |  `[]` |
 | <a id="fastverk_project-gate_tests"></a>gate_tests |  EXTRA gate test labels to fold into `<name>.ci_gates` (e.g. the repo's `:readme.write_test`, a lockfile drift test, a manifest `objects.json` gate). The macro's own gates (`.ci.update_test`, `.products_drift_test`) are added automatically.   |  `[]` |
@@ -141,7 +141,7 @@ Plus the unified gate suite (and, with `hooks = True`, the installer):
 release_artifacts — make the build graph's "versioned products" first-class.
 
 A `ReleaseArtifactInfo` is the normalized, cross-kind view of a shippable product (an npm
-package, an OCI image, a helm chart, a static site, an aion module bundle). The
+package, an OCI image, a helm chart, a static site, an gnomon module bundle). The
 `release_artifacts` aspect SYNTHESIZES it from the producing rules rather than requiring
 producers to hand-emit it — so any existing `npm_package` / `oci_image` / … is
 discoverable as a product automatically.
@@ -175,7 +175,7 @@ Fail if the products discovered under `deps` differ from the declared `expected`
 | :------------- | :------------- | :------------- | :------------- | :------------- |
 | <a id="products_drift_test-name"></a>name |  A unique name for this target.   | <a href="https://bazel.build/concepts/labels#target-names">Name</a> | required |  |
 | <a id="products_drift_test-deps"></a>deps |  Top-level targets whose discovered products are checked against `expected`.   | <a href="https://bazel.build/concepts/labels">List of labels</a> | optional |  `[]`  |
-| <a id="products_drift_test-expected"></a>expected |  Declared products as normalized "kind:name" entries (e.g. "npm:@aion/foo").   | List of strings | optional |  `[]`  |
+| <a id="products_drift_test-expected"></a>expected |  Declared products as normalized "kind:name" entries (e.g. "npm:@gnomon/foo").   | List of strings | optional |  `[]`  |
 
 
 <a id="release_manifest"></a>

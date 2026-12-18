@@ -1,7 +1,7 @@
 """release_artifacts — make the build graph's "versioned products" first-class.
 
 A `ReleaseArtifactInfo` is the normalized, cross-kind view of a shippable product (an npm
-package, an OCI image, a helm chart, a static site, an aion module bundle). The
+package, an OCI image, a helm chart, a static site, an gnomon module bundle). The
 `release_artifacts` aspect SYNTHESIZES it from the producing rules rather than requiring
 producers to hand-emit it — so any existing `npm_package` / `oci_image` / … is
 discoverable as a product automatically.
@@ -44,7 +44,7 @@ _KIND_BY_RULE = {
     "oci_image": "oci",
     "oci_push": "oci",
     "helm_chart": "helm",
-    # the aion module-bundle rule kind is wired when that bundle product lands.
+    # the gnomon module-bundle rule kind is wired when that bundle product lands.
 }
 
 # attrs the aspect propagates along to find products in the dependency closure.
@@ -104,7 +104,7 @@ def _release_artifacts_aspect_impl(target, ctx):
     direct = []
     product_kind = _KIND_BY_RULE.get(ctx.rule.kind)
     if product_kind:
-        # npm: the published name is the `package` attr (savvi_ts_package passes
+        # npm: the published name is the `package` attr (app_ts_package passes
         # `package_name` through to it); the version lives in package.json (publish.mjs
         # reads it), so version_source = that File. The public-surface descriptor
         # (rules_ts DeclarationInfo .d.ts closure) is wired in a later milestone.
@@ -235,7 +235,7 @@ products_drift_test = rule(
             doc = "Top-level targets whose discovered products are checked against `expected`.",
         ),
         "expected": attr.string_list(
-            doc = "Declared products as normalized \"kind:name\" entries (e.g. \"npm:@aion/foo\").",
+            doc = "Declared products as normalized \"kind:name\" entries (e.g. \"npm:@gnomon/foo\").",
         ),
     },
 )

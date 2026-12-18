@@ -205,7 +205,7 @@ crates:
 | `gitlab-emit` | IR → `.gitlab-ci.yml`. | roadmap |
 | `github-emit` | IR → GitHub Actions workflow. | roadmap |
 | `bazel-emit` | IR → Bazel rule invocations. Uses `starlark` crate's AST to emit `.bzl`. | roadmap |
-| `aggregator` | N members → fleet IR + Markdown similarity report. Subsumes the savvi-side Python aggregator. | scaffold (smoke) |
+| `aggregator` | N members → fleet IR + Markdown similarity report. Subsumes the downstream Python aggregator. | scaffold (smoke) |
 | `ci-translate-cli` | `ci-translate --from gitlab --to github < input.yml > out.yml`. | roadmap |
 
 ## Bazel rule surface
@@ -215,7 +215,7 @@ User-facing Bazel rules in [`rules/defs.bzl`](../rules/defs.bzl):
 | Rule | Status | What |
 |---|---|---|
 | `ci_yaml_translate(name, src, from, to)` | stub | Translate a single CI YAML file. `from`/`to` ∈ {`gitlab`, `github`, `bazel`}. |
-| `ci_yaml_aggregate(name, members)` | stub | Fleet-wide aggregation + Markdown report (Rust reimplementation of the savvi `ci_analysis` rule). |
+| `ci_yaml_aggregate(name, members)` | stub | Fleet-wide aggregation + Markdown report (Rust reimplementation of the downstream `ci_analysis` rule). |
 | `ci_yaml_diff(name, a, b)` | roadmap | Structural diff of two CI YAMLs at the IR level — catches reordering-only changes vs. real diffs. |
 
 These are stubs that exec the relevant Rust binary from
@@ -259,7 +259,7 @@ def my_pipeline():
         name = "build",
         stage = "build",
         script = ["uv sync", "uv build"],
-        image = "registry/savvi-ops:ci-py3.13",
+        image = "registry/ops:ci-py3.13",
     )
     ci_job(
         name = "test",
@@ -277,7 +277,7 @@ expands to a `sh_test` or `genrule` depending on artifacts.
 | Version | Adds |
 |---|---|
 | **0.0.1** *(this)* | Scaffold: design doc, schema pins, Rust workspace skeleton, GitLab parser stub, aggregator stub, Bazel rule stubs. No Lean code yet. |
-| **0.1.0** | Working GitLab parser → IR; aggregator Rust binary that replaces the savvi `ci_analysis` Python aggregator (same Markdown report); `ci_yaml_aggregate` rule. |
+| **0.1.0** | Working GitLab parser → IR; aggregator Rust binary that replaces the downstream `ci_analysis` Python aggregator (same Markdown report); `ci_yaml_aggregate` rule. |
 | **0.2.0** | `github-parse`. GitLab ↔ IR round-trip property tests. |
 | **0.3.0** | `gitlab-emit` + `github-emit`. End-to-end `ci-translate --from gitlab --to github` works. Includes the `Publish.Pages` node (IR type landed in 0.0.1) — both emitters render a `pages` publish (see *Pages — the first publish node*). |
 | **0.4.0** | `bazel-emit` + the `ci_job` runtime macro. GitLab → Bazel `sh_test` graphs. The neutral `ci_pages(site)` authoring macro lands here, superseding `rules_gitlab`'s `gitlab_pages_job`. |

@@ -14,7 +14,7 @@ translator** (GitLab ↔ GitHub ↔ Bazel, mediated by a neutral IR).
 
 ## The three-layer spine
 
-`fastverk_project` (this module) ← `aion_framework_library` (aion/rules) ← `aion_app` (studio).
+`fastverk_project` (this module) ← `gnomon_framework_library` (gnomon/rules) ← `gnomon_app` (studio).
 A repo calls the one macro for its layer; it composes the CI pipeline (rules_gitlab `gitlab_ci`),
 the README badges (rules_readme), the `release_artifacts` products aspect, the `git_hooks`
 pre-commit installer, and the `version/` tooling — all from convention.

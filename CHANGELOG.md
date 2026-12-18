@@ -21,7 +21,7 @@ The fastverk RBE execution platform, defined once instead of copied per repo.
 `container-image` is the buildbarn scheduler's ROUTING KEY and part of the RBE
 action-cache key — it must byte-match the worker pool's advertised platform or the
 scheduler answers "No workers exist for … container-image=…". A value with that
-property, copied into every consumer, drifts, and it had: aion/lean and aion/e2e
+property, copied into every consumer, drifts, and it had: gnomon/lean and gnomon/e2e
 both declared the stock `ghcr.io/catthehacker/ubuntu:act-22.04` while the
 RbeCluster worker advertised `…/tbzl-rbe-worker:act-22.04-libtinfo5-py3` — two
 different pools, one of them missing the libtinfo5 that the prebuilt LLVM clang
@@ -49,9 +49,9 @@ run nothing.
 
 That is the worst failure mode a gate has: it does not break, it reports green
 while verifying nothing — and it did so for exactly the targets people name
-explicitly as jobs, which tend to be the security-shaped ones. Found in aion/graph
+explicitly as jobs, which tend to be the security-shaped ones. Found in gnomon/graph
 (`//ci:graph_server_tests` → 0 tests, guarding a deprovision blast radius) and
-aion/idp (`//ci:unit` → 0 tests).
+gnomon/idp (`//ci:unit` → 0 tests).
 
 It hid because a job aliasing something that was ITSELF a `test_suite` expanded
 correctly — nested suites are expanded, not filtered — so the breakage looked
@@ -81,8 +81,8 @@ Adds `npm` to `PUBLISH_KINDS`, so a repo that publishes an npm package can go
 yaml-free. Until now `ci_publish` covered `static_cdn` | `site` | `oci` |
 `github_release`, which meant any repo whose deliverable is an npm package had to
 keep a `.gitlab-ci.yml` purely to run `npm publish` — the exact thing `//ci`
-exists to delete. First consumer: aion/sql, whose `@aion/db-migrations-sql`
-(the aion golden-schema `migrations.zip`, consumed by studio/web) lost its only
+exists to delete. First consumer: gnomon/sql, whose `@gnomon/db-migrations-sql`
+(the gnomon golden-schema `migrations.zip`, consumed by studio/web) lost its only
 publish lane when the repo went fastverk-only.
 
 - `ci_publish(name, artifact = <npm tarball>, kind = "npm", destination = <registry url>)`.
@@ -143,7 +143,7 @@ Ships:
   - `gitlab-parse` — `.gitlab-ci.yml` → IR with custom-tag
     tolerance (GitLab's `!reference`, `!file`, `!base64`).
   - `ci-aggregator` — fleet IR + Markdown similarity report.
-    Direct Rust replacement for savvi's Python ci_analysis
+    Direct Rust replacement for a downstream workspace's Python ci_analysis
     aggregator.
 - **Bazel rule stubs** under `rules/defs.bzl`:
   - `ci_yaml_aggregate(name, members)` — fully working, backed by

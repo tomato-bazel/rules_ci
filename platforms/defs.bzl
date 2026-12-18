@@ -6,7 +6,7 @@ byte-match the worker pool's advertised platform, or the scheduler answers "No
 workers exist for … container-image=…" and nothing runs.
 
 A value with that property, copied into every consuming repo, drifts — and it has.
-When this was written, `aion/lean` and `aion/e2e` both declared
+When this was written, `gnomon/lean` and `gnomon/e2e` both declared
 `docker://ghcr.io/catthehacker/ubuntu:act-22.04` while `RbeCluster/fastverk`'s
 worker advertised
 `docker://…/tbzl-rbe-worker:act-22.04-libtinfo5-py3`. Those are two DIFFERENT pools:

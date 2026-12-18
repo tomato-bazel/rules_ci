@@ -47,7 +47,7 @@ tag-push (bot identity, tag-protection-admitted) ──►  publish lane fires o
   it never under-bumps. PRECISE WHEN WIRED: `FASTVERK_VERSION_ESCALATE_CMD` (the headless
   `claude -p` entrypoint) gets the ambiguous changes on stdin, returns `{bump, rationale}`.
 - **`version.mjs`** — orchestrator: `bump = max(deterministic, escalation)`, then
-  `applyBump` with **0.x SemVer degradation** (every @aion/* package is 0.x: breaking→minor,
+  `applyBump` with **0.x SemVer degradation** (every @gnomon/* package is 0.x: breaking→minor,
   additive→patch; normal mapping once a package hits 1.0.0). Emits a `VersionDecision`.
 
 Proven on `version/fixtures/{base,add,remove,change}.d.ts`:
@@ -82,16 +82,16 @@ infra step:
   JSON-schema'd `{bump, rationale}` output, scoped by an MCP ensemble (fastverk/build's bazel
   query/cquery + surface introspection) so it answers from the graph, not guesses.
 - Verdict is a pure function of the ambiguous-change set → cache by `surface_hash` pair.
-- Baked into the CI image (infra/images → aion/build) and exposed as
+- Baked into the CI image (infra/images → gnomon/build) and exposed as
   `FASTVERK_VERSION_ESCALATE_CMD`. Until then the conservative default keeps releases SAFE.
 
 ## Tag-push + bot identity (GATED — outward config)
 
-- The release lane (`ci/aion-release.gitlab-ci.yml`) runs on main, computes the decision,
+- The release lane (`ci/gnomon-release.gitlab-ci.yml`) runs on main, computes the decision,
   writes `package.json` `version`, and pushes `pkg@x.y.z`. The proven tag-push pattern (from
   platform/studio `release.yml`): `git push origin <tag>` under a token; on tag-collision
   append a timestamp suffix. The existing idempotent `publish.mjs` fires on the tag.
-- **Bot identity:** a dedicated release-bot user (recommended) or the [[aion-carve-ci-token]]
+- **Bot identity:** a dedicated release-bot user (recommended) or the [[gnomon-carve-ci-token]]
   group-195 token, admitted by **tag protection** (`v*` / `*@*` tags pushable only by the bot).
   Tag protection + the bot user are the gated outward steps (no git tags exist in the carves
   yet; main is Maintainer-only).
@@ -102,7 +102,7 @@ infra step:
 ## Rollout (gated)
 
 1. Bake `version/*.mjs` + `publish.mjs` into the CI image (stop per-repo vendoring).
-2. Add the release lane to the shared aion CI templates (`include:`-ed by every repo).
+2. Add the release lane to the shared gnomon CI templates (`include:`-ed by every repo).
 3. Stand up the escalation backend; set `FASTVERK_VERSION_ESCALATE_CMD`.
 4. Create the release-bot identity + tag protection.
 5. Pilot on one carve, then fan out via wave/forge.
