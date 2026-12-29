@@ -40,7 +40,7 @@ ReleaseArtifactsInfo = provider(
 # release_manifest example so a rename surfaces as a test failure.
 _KIND_BY_RULE = {
     "_npm_package": "npm",  # aspect_rules_js npm_package macro -> _npm_package rule
-    "npm_package": "npm",   # fallback if a future version exposes it as a rule
+    "npm_package": "npm",  # fallback if a future version exposes it as a rule
     "oci_image": "oci",
     "oci_push": "oci",
     "helm_chart": "helm",
@@ -75,8 +75,10 @@ def _npm_package_json(ctx):
 _DTS_SUFFIXES = (".d.ts", ".d.mts", ".d.cts")
 
 def _surface_dts(ctx):
-    """Convention-based public-surface capture for an npm product: every `.d.ts*` file
-    among the package's srcs (whether hand-written or emitted by a `ts_project`).
+    """Convention-based public-surface capture for an npm product.
+
+    Every `.d.ts*` file among the package's srcs, whether hand-written or emitted by a
+    `ts_project`.
 
     Deliberately convention-based (scan by extension) rather than importing rules_ts's
     `DeclarationInfo` — same robustness rationale as the kind-based product detection: no
@@ -100,7 +102,7 @@ def _surface_dts(ctx):
     # rejected ("depset elements must not be mutable values").
     return tuple(dts)
 
-def _release_artifacts_aspect_impl(target, ctx):
+def _release_artifacts_aspect_impl(_target, ctx):
     direct = []
     product_kind = _KIND_BY_RULE.get(ctx.rule.kind)
     if product_kind:
@@ -152,6 +154,7 @@ def _release_manifest_impl(ctx):
                     versionSource = p.version_source.path if p.version_source else "",
                     surfacePaths = [f.path for f in p.surface] if p.surface else [],
                 ))
+
     # The ReleaseManifest wrapper message: { "products": [ Product, ... ] }.
     manifest = struct(products = products)
     out = ctx.actions.declare_file(ctx.label.name + ".products.json")

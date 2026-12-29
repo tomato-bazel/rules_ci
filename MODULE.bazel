@@ -34,11 +34,14 @@ bazel_dep(name = "rules_shell", version = "0.6.1")
 # published. rules_ci-as-root doesn't need the fix (its own python default is 3.12); consumers
 # get it once this bump + the 0.3.3 publish land. (gnomon-rules tests it now via a local override.)
 bazel_dep(name = "rules_gitlab", version = "0.3.2")
-bazel_dep(name = "rules_readme", version = "0.0.4")
+bazel_dep(name = "rules_readme", version = "0.0.5")
 bazel_dep(name = "rules_python", version = "1.7.0")
 
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
-python.toolchain(python_version = "3.12", is_default = True)
+python.toolchain(
+    is_default = True,
+    python_version = "3.12",
+)
 
 # ─── Release/versioning DTOs (//proto) ────────────────────────────────────────
 # The canonical fastverk.release.v1 proto (surface/diff/version-decision). protoc is
@@ -63,13 +66,19 @@ bazel_dep(name = "protobuf", version = "33.4", dev_dependency = True)
 bazel_dep(name = "rules_rust", version = "0.70.0", dev_dependency = True)
 
 ci_schemas = use_extension("//schemas:extensions.bzl", "ci_schemas", dev_dependency = True)
-use_repo(ci_schemas, "gitlab_ci_schema", "github_workflow_schema")
+use_repo(ci_schemas, "github_workflow_schema", "gitlab_ci_schema")
 
 rust = use_extension("@rules_rust//rust:extensions.bzl", "rust", dev_dependency = True)
-rust.toolchain(edition = "2021", versions = ["1.95.0"])
+rust.toolchain(
+    edition = "2021",
+    versions = ["1.95.0"],
+)
 use_repo(rust, "rust_toolchains")
 
-register_toolchains("@rust_toolchains//:all", dev_dependency = True)
+register_toolchains(
+    "@rust_toolchains//:all",
+    dev_dependency = True,
+)
 
 crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate", dev_dependency = True)
 crate.from_cargo(

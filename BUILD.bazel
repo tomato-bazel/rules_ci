@@ -9,6 +9,16 @@ exports_files(["LICENSE"])
 # into README.md by rules_readme, and drift-gated by `//:readme.write_test` (in //:gates, run
 # by CI + the pre-commit hook). Regenerate: `bazel run //:readme.write`. This is the fastverk
 # "docs can't go stale" convention, dogfooded on rules_ci itself.
+# The install line takes its version from MODULE.bazel.
+markdown_fragment(
+    name = "install",
+    content = """```python
+# MODULE.bazel
+bazel_dep(name = "rules_ci", version = "%s")
+```""" % module_version(),
+    slot = "install",
+)
+
 markdown_fragment(
     name = "api_project",
     src = "//docs/api:project_api.md",
@@ -32,13 +42,14 @@ markdown_fragment(
 
 readme(
     name = "readme_doc",
-    template = "README.md.tmpl",
     fragments = [
+        ":install",
         ":api_project",
         ":api_release",
         ":api_hooks",
     ],
     link_check = False,  # stardoc emits raw HTML anchors (#sym-attr), not rules_readme mdrefs
+    template = "README.md.tmpl",
     write_to = "README.md",
 )
 

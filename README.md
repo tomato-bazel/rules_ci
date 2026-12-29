@@ -23,7 +23,7 @@ pre-commit installer, and the `version/` tooling — all from convention.
 
 ```python
 # MODULE.bazel
-bazel_dep(name = "rules_ci", version = "0.0.1")
+bazel_dep(name = "rules_ci", version = "0.3.0")
 ```
 
 ```python
