@@ -4,13 +4,20 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
+  rules:
+    uses: tomato-bazel/setup-tbzl/.github/workflows/rules-ci.yml@v1
+    with:
+      targets: //:gates
+
   cargo:
     name: cargo test
     runs-on: ${{ matrix.os }}
@@ -24,24 +31,12 @@ jobs:
       - working-directory: translator
         run: cargo test --workspace
 
-  readme:
-    name: README drift gate
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    env:
-      USE_BAZEL_VERSION: "9.3.1"
+  gate:
+    name: rules gate
+    if: always()
+    needs: [rules, cargo]
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: bazel-contrib/setup-bazel@0.15.0
+      - uses: tomato-bazel/setup-tbzl/gate@v1
         with:
-          bazelisk-cache: true
-          repository-cache: true
-      - name: Check the generated README
-        run: |
-          bazel --batch --nohome_rc --nosystem_rc test \
-            --registry=https://registry.tbzl.dev/ \
-            --registry=https://bcr.bazel.build/ \
-            //:gates --test_output=errors
+          needs: ${{ toJSON(needs) }}
